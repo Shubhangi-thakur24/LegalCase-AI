@@ -927,6 +927,7 @@ async def stream_chat_with_case(
             not processed_documents and payload.mode == "all" and case_security_level != "PRIVATE"
         ):
             try:
+                yield f"event: agent_step\ndata: {json.dumps({'step': 'tavily_search_started', 'language': payload.language}, ensure_ascii=False)}\n\n"
                 from backend.api.web_research import web_research_case
                 from backend.schemas.web_research import WebResearchRequest
                 web_resp = await web_research_case(
@@ -940,6 +941,8 @@ async def stream_chat_with_case(
                     user=user,
                     db=db,
                 )
+                yield f"event: agent_step\ndata: {json.dumps({'step': 'tavily_search_completed', 'language': payload.language}, ensure_ascii=False)}\n\n"
+                yield f"event: agent_step\ndata: {json.dumps({'step': 'synthesis_started', 'language': payload.language}, ensure_ascii=False)}\n\n"
                 web_citations_payload = [
                     {
                         "id": f"W{i+1}",

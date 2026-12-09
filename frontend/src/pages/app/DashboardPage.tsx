@@ -29,6 +29,7 @@ import { cn } from "@/utils/cn";
 import { formatRelative, titleCase } from "@/utils/format";
 import { readRecentCaseChats, readRecentResearchSessions } from "@/utils/workspaceSnapshots";
 import { ThreeJusticeIcon } from "@/components/ui/ThreeJusticeIcon";
+import { useLanguage } from "@/services/preferences";
 
 const DOCUMENT_REFRESH_MS = 60_000;
 
@@ -42,6 +43,8 @@ interface QuickAction {
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const [appLang] = useLanguage();
+  const hindi = appLang === "hi";
   const { activeCaseId, activeCase } = useActiveMatter();
   const [activeTab, setActiveTab] = useState<IntelligenceTab>("chats");
 
@@ -94,32 +97,32 @@ export default function DashboardPage() {
 
   const quickActions: QuickAction[] = [
     {
-      title: "Create New Case",
+      title: hindi ? "नया वाद बनाएँ" : "Create New Case",
       to: "/cases/new",
       Icon: Plus,
     },
     {
-      title: "Open Case Chat",
+      title: hindi ? "वाद संवाद खोलें" : "Open Case Chat",
       to: caseChatTo,
       Icon: MessageSquareText,
     },
     {
-      title: "Start Legal Research",
+      title: hindi ? "विधिक शोध शुरू करें" : "Start Legal Research",
       to: "/research",
       Icon: Search,
     },
-    { title: "Open Legal Library", to: "/library", Icon: BookOpen },
+    { title: hindi ? "विधिक पुस्तकालय खोलें" : "Open Legal Library", to: "/library", Icon: BookOpen },
   ];
 
   const emptyLibrary = (
     <EmptyState
       compact
       icon={<BookOpen className="h-4 w-4" />}
-      title="No saved legal resources"
-      description="Bookmark judgments, statutes, or upload reference papers in Legal Library."
+      title={hindi ? "कोई सहेजा गया विधिक संसाधन नहीं" : "No saved legal resources"}
+      description={hindi ? "विधिक पुस्तकालय में निर्णय, अधिनियम या शोध पत्र सहेजें।" : "Bookmark judgments, statutes, or upload reference papers in Legal Library."}
       action={
         <ButtonLink to="/library" size="sm" variant="secondary">
-          Open Legal Library
+          {hindi ? "पुस्तकालय खोलें" : "Open Legal Library"}
         </ButtonLink>
       }
     />
@@ -146,7 +149,7 @@ export default function DashboardPage() {
                   to={`/cases/${activeCase.id}`}
                   className="inline-flex items-center gap-1.5 rounded-[3px] border border-brass/40 bg-paper px-2.5 py-0.5 text-[11px] font-semibold text-walnut transition-colors hover:border-brass hover:text-ink"
                 >
-                  Active matter: {activeCase.title}
+                  Active: {activeCase.title}
                   <ChevronRight className="h-3 w-3" aria-hidden />
                 </Link>
               )}
@@ -156,15 +159,19 @@ export default function DashboardPage() {
               <ThreeJusticeIcon size={64} className="h-10 w-10 sm:h-14 sm:w-14" />
               <div className="min-w-0">
                 <h1 id="workspace-welcome-heading" className="display text-[1.7rem] sm:text-[2rem]">
-                  {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+                  {hindi
+                    ? (firstName ? `वापस स्वागत है, ${firstName}` : "वापस स्वागत है")
+                    : (firstName ? `Welcome back, ${firstName}` : "Welcome back")}
                 </h1>
                 <p className="mt-1 font-serif text-base italic text-walnut">
-                  Your legal workspace is ready.
+                  {hindi ? "आपका विधिक कार्यक्षेत्र तैयार है।" : "Your legal workspace is ready."}
                 </p>
               </div>
             </div>
             <p className="mt-1 hidden max-w-2xl text-[13px] leading-relaxed text-muted sm:block lg:hidden">
-              Organize matter dossiers, verify statutes and precedents, draft court-ready instruments, and test arguments in simulation from one unified workspace.
+              {hindi
+                ? "वाद फाइलें व्यवस्थित करें, धाराएँ व नज़ीरें जाँचें, न्यायालय-तैयार ड्राफ्ट बनाएं और सिमुलेशन में तर्क परखें।"
+                : "Organize matter dossiers, verify statutes and precedents, draft court-ready instruments, and test arguments in simulation from one unified workspace."}
             </p>
           </div>
 
@@ -174,7 +181,7 @@ export default function DashboardPage() {
               size="md"
               leadingIcon={<Plus className="h-4 w-4" aria-hidden />}
             >
-              Create New Case
+              {hindi ? "नया वाद बनाएँ" : "Create New Case"}
             </ButtonLink>
             <ButtonLink
               to="/drafting"
@@ -182,7 +189,7 @@ export default function DashboardPage() {
               variant="secondary"
               leadingIcon={<PenTool className="h-4 w-4" aria-hidden />}
             >
-              Open Legal Editor
+              {hindi ? "विधिक संपादक खोलें" : "Open Legal Editor"}
             </ButtonLink>
           </div>
         </div>
@@ -196,13 +203,13 @@ export default function DashboardPage() {
             className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line-soft shadow-paper"
           >
             <Link to="/cases" className="group bg-paper px-3 py-2 transition-colors hover:bg-ivory/60 sm:px-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Total Cases</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{hindi ? "कुल वाद" : "Total Cases"}</p>
               <p className="mt-1 font-serif text-[1.5rem] font-semibold tabular-nums text-ink group-hover:text-brass">
                 {cases.status === "success" ? cases.data.total : "—"}
               </p>
             </Link>
             <Link to="/research" className="group bg-paper px-3 py-2 transition-colors hover:bg-ivory/60 sm:px-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Research Sessions</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{hindi ? "शोध सत्र" : "Research Sessions"}</p>
               <p className="mt-1 font-serif text-[1.5rem] font-semibold tabular-nums text-ink group-hover:text-brass">{recentResearch.length}</p>
             </Link>
           </div>
@@ -244,19 +251,19 @@ export default function DashboardPage() {
               <section aria-labelledby="recent-cases-heading" className="flex h-full min-w-0 flex-col rounded-[6px] border border-line bg-paper p-4 shadow-paper">
                 <div className="flex items-center justify-between border-b border-line-soft pb-3.5">
                   <div>
-                    <p className="eyebrow">Active Docket</p>
+                    <p className="eyebrow">{hindi ? "सक्रिय वाद-सूची" : "Active Docket"}</p>
                     <h2 id="recent-cases-heading" className="mt-0.5 font-serif text-xl text-ink">
-                      Recent cases
+                      {hindi ? "हाल के वाद" : "Recent cases"}
                     </h2>
                   </div>
                   <Link to="/cases" className="link-brass">
-                    All cases →
+                    {hindi ? "सभी वाद →" : "All cases →"}
                   </Link>
                 </div>
 
                 <ResourceBoundary
                   resource={cases}
-                  loadingLabel="Loading recent cases"
+                  loadingLabel={hindi ? "हाल के वाद लोड हो रहे हैं" : "Loading recent cases"}
                   compact
                   isEmpty={(data) => data.items.length === 0}
                   empty={
@@ -264,11 +271,11 @@ export default function DashboardPage() {
                       compact
                       className="mt-4"
                       icon={<FolderOpen className="h-4 w-4" />}
-                      title="No cases in your workspace yet"
-                      description="Create your first case matter to upload documents, run analysis, and chat with grounded citations."
+                      title={hindi ? "अभी कोई वाद नहीं है" : "No cases in your workspace yet"}
+                      description={hindi ? "दस्तावेज़ अपलोड व एआई विश्लेषण के लिए अपना पहला वाद बनाएं।" : "Create your first case matter to upload documents, run analysis, and chat with grounded citations."}
                       action={
                         <ButtonLink to="/cases/new" size="sm">
-                          Create New Case
+                          {hindi ? "नया वाद बनाएँ" : "Create New Case"}
                         </ButtonLink>
                       }
                     />
