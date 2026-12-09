@@ -148,6 +148,7 @@ jobs:
       - name: Validate Local Compose File
         run: |
           DATABASE_URL=postgresql+asyncpg://legaluser:legalpass@legalcase-postgres:5432/legaldb \
+          NEO4J_PASSWORD=dummy_neo4j_pass \
           docker compose -f docker-compose.yml config > /dev/null
 
       - name: Validate Staging Compose File
