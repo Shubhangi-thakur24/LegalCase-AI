@@ -29,6 +29,7 @@ import {
   type AdminOverview,
   type AdminTrendPoint,
   type ApiHealthItem,
+  type AutoFixReport,
   type CustomerItem,
 } from "@/api/admin";
 import { useAuth } from "@/hooks/useAuth";
@@ -80,6 +81,8 @@ export default function AdminPage() {
   const [customerPage, setCustomerPage] = useState<number>(1);
   const [customerPageSize, setCustomerPageSize] = useState<number>(50);
   const [errorsList, setErrorsList] = useState<AdminErrorItem[]>([]);
+  const [remediation, setRemediation] = useState<AutoFixReport | null>(null);
+  const [fixingAlerts, setFixingAlerts] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true);
   const [refreshIntervalSec, setRefreshIntervalSec] = useState<number>(5);
@@ -124,7 +127,7 @@ export default function AdminPage() {
     }
     try {
       const offset = (customerPage - 1) * customerPageSize;
-      const [ovRes, anRes, apiRes, custRes, errRes] = await Promise.allSettled([
+      const [ovRes, anRes, apiRes, custRes, errRes, remRes] = await Promise.allSettled([
         adminApi.overview(),
         adminApi.analytics(),
         adminApi.apisStatus(),
@@ -136,6 +139,7 @@ export default function AdminPage() {
           offset,
         }),
         adminApi.errors(),
+        adminApi.remediationStatus(),
       ]);
 
       if (!isMounted.current) return;
@@ -147,6 +151,7 @@ export default function AdminPage() {
         setCustomerTotal(custRes.value.total);
       }
       if (errRes.status === "fulfilled") setErrorsList(errRes.value);
+      if (remRes.status === "fulfilled") setRemediation(remRes.value);
       setLastSyncTime(new Date().toLocaleTimeString());
 
       const rejectedCount = [ovRes, anRes, apiRes, custRes, errRes].filter((r) => r.status === "rejected").length;
@@ -178,6 +183,25 @@ export default function AdminPage() {
       setErrorBanner("Failed to execute live API diagnostics.");
     } finally {
       setTestingApis(false);
+    }
+  };
+
+  const handleRunAutoFix = async () => {
+    setFixingAlerts(true);
+    try {
+      const res = await adminApi.autoFixErrors();
+      setErrorsList(res.errors);
+      setRemediation(res.report);
+      setStatusMessage(
+        res.report.fixed > 0
+          ? `Auto-fixed ${res.report.fixed} system alert(s); ${res.errors.length} remaining.`
+          : `Auto-heal scan complete; ${res.errors.length} alert(s) active.`
+      );
+      setTimeout(() => setStatusMessage(""), 5000);
+    } catch {
+      setErrorBanner("Failed to run automatic alert remediation.");
+    } finally {
+      setFixingAlerts(false);
     }
   };
 
@@ -1011,13 +1035,40 @@ export default function AdminPage() {
               <div>
                 <h3 className="font-serif text-lg font-semibold text-ink">Real-Time Error &amp; Failure Ledger</h3>
                 <p className="text-xs text-muted">
-                  Live platform runtime exceptions, infrastructure disconnects, failed document pipelines, and security alerts.
+                  Live platform runtime exceptions, infrastructure disconnects, failed document pipelines, and automatic self-healing.
                 </p>
               </div>
-              <span className="rounded-full bg-paper-strong border border-line px-3 py-1 text-xs font-semibold text-ink">
-                {errorsList.length} Active System Alert(s)
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  <Zap className="h-3.5 w-3.5" aria-hidden />
+                  Auto-Fetch &amp; Auto-Fix Active
+                </span>
+                <span className="rounded-full bg-paper-strong border border-line px-3 py-1 text-xs font-semibold text-ink">
+                  {errorsList.length} Active System Alert(s)
+                </span>
+                <Button size="sm" variant="secondary" loading={fixingAlerts} onClick={() => void handleRunAutoFix()}>
+                  <RefreshCw className={fixingAlerts ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} aria-hidden />
+                  Auto-Fix Now
+                </Button>
+              </div>
             </div>
+
+            {remediation && remediation.ran_at && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line-soft bg-ivory/60 px-3 py-2 text-xs text-muted">
+                <span>
+                  Last auto-heal pass: <strong className="text-ink">{new Date(remediation.ran_at).toLocaleTimeString()}</strong>
+                  {" · "}Fixed: <strong className="text-emerald-700">{remediation.fixed}</strong>
+                  {remediation.failed > 0 && (
+                    <>{" · "}Unresolved: <strong className="text-red-700">{remediation.failed}</strong></>
+                  )}
+                </span>
+                {remediation.actions.length > 0 && (
+                  <span className="truncate font-mono text-[11px] text-ink">
+                    {remediation.actions[0].detail}
+                  </span>
+                )}
+              </div>
+            )}
 
             {errorsList.length === 0 ? (
               <div className="py-12 text-center text-muted">

@@ -21,6 +21,7 @@ from backend.database.models.library_catalog import LibraryCatalogDocument
 from backend.database.session import get_db
 from backend.knowledge_graph.connection import verify_neo4j_connection
 from backend.rag.llm.llm_factory import LLMFactory
+from backend.services.alert_remediation import auto_remediate_system_alerts, get_last_remediation_report
 from backend.services.ecourts_factory import get_ecourts_client
 
 from backend.core.rate_limit import limiter
@@ -381,10 +382,18 @@ async def list_customers(
 async def list_admin_errors(
     request: Request,
     limit: int = Query(50, ge=1, le=100),
+    auto_fix: bool = Query(True),
+    force_fix: bool = Query(False),
     _: User = Depends(require_super_admin),
     db: AsyncSession = Depends(get_db),
 ) -> list[dict[str, Any]]:
-    """Retrieve real-time platform errors, failed jobs, and infrastructure alerts for Super Admin."""
+    """Retrieve real-time platform errors after running automatic remediation for recoverable failures."""
+    if auto_fix:
+        try:
+            await auto_remediate_system_alerts(request.app.state, db, force=force_fix)
+        except Exception as heal_exc:
+            logger.warning("Pre-fetch alert auto-remediation failed: %s", type(heal_exc).__name__)
+
     errors: list[dict[str, Any]] = []
     now = datetime.now(timezone.utc)
 
@@ -491,6 +500,35 @@ async def list_admin_errors(
         logger.warning("Failed to query failed documents (%s).", type(exc).__name__)
 
     return errors[:limit]
+
+
+@router.get("/errors/remediation-status")
+async def admin_error_remediation_status(
+    _: User = Depends(require_super_admin),
+) -> dict[str, Any]:
+    """Return telemetry from the latest automatic alert remediation pass."""
+    return get_last_remediation_report()
+
+
+@router.post("/errors/auto-fix")
+@limiter.limit("20/minute")
+async def run_admin_error_autofix(
+    request: Request,
+    limit: int = Query(50, ge=1, le=100),
+    admin_user: User = Depends(require_super_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Force an immediate automatic remediation pass across recoverable alerts and return fresh ledger."""
+    report = await auto_remediate_system_alerts(request.app.state, db, force=True)
+    remaining = await list_admin_errors(
+        request=request,
+        limit=limit,
+        auto_fix=False,
+        force_fix=False,
+        _=admin_user,
+        db=db,
+    )
+    return {"report": report, "errors": remaining}
 
 
 class CustomerStatusUpdate(BaseModel):
