@@ -11,9 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # ----------------------------------------------------------------------------
-  # 1. Secret Scanning & Migration Head Validation
-  # ----------------------------------------------------------------------------
   security-and-secrets:
     name: Secret Scan & Config Validation
     runs-on: ubuntu-latest
@@ -84,9 +81,7 @@ jobs:
             backend/test_profile_and_metrics_contracts.py \
             -v
 
-  # ----------------------------------------------------------------------------
-  # 3. Frontend Build, Typecheck & Contract Tests
-  # ----------------------------------------------------------------------------
+  
   frontend-build:
     name: Frontend Client Build
     runs-on: ubuntu-latest

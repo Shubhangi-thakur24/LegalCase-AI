@@ -550,7 +550,6 @@ export default function Courtroom() {
     }
   }
 
-  /* ------------------------------------------------------- pause / resume */
 
   const togglePause = () => {
     const next = !paused
