@@ -62,6 +62,9 @@ class Settings(BaseSettings):
     ecourtsindia_enabled: bool = False
     ecourtsindia_timeout_seconds: int = 15
     ecourtsindia_max_retries: int = 1
+    kanoon_api_key: str | None = None
+    kanoon_base_url: str = "https://api.indiankanoon.org"
+    kanoon_timeout_seconds: int = 30
     elevenlabs_api_key: str | None = None
     elevenlabs_stt_model: str = "scribe_v2"
     elevenlabs_tts_model: str = "eleven_multilingual_v2"

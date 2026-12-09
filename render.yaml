@@ -91,6 +91,8 @@ services:
         sync: false
       - key: ECOURTSINDIA_API_KEY
         sync: false
+      - key: KANOON_API_KEY
+        sync: false
       - key: ELEVENLABS_API_KEY
         sync: false
       - key: SMTP_HOST

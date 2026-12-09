@@ -75,6 +75,9 @@ jobs:
             tests/test_document_storage_encryption.py \
             tests/test_super_admin_security_gate.py \
             tests/test_database_resilience.py \
+            tests/test_ecourts_agent.py \
+            tests/test_ecourts_api.py \
+            tests/test_kanoon_ecourts_fallback.py \
             backend/test_case_chat_stream_fallback.py \
             backend/test_firebase_config.py \
             backend/test_legal_news.py \
