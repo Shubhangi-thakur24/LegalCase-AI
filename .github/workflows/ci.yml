@@ -18,11 +18,11 @@ jobs:
     name: Secret Scan & Config Validation
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -37,9 +37,6 @@ jobs:
           echo "Alembic heads count: $HEAD_COUNT"
           test "$HEAD_COUNT" -eq 1
 
-  # ----------------------------------------------------------------------------
-  # 2. Backend Security, Resilience & Unit Tests
-  # ----------------------------------------------------------------------------
   backend-test:
     name: Backend Test Suite
     runs-on: ubuntu-latest
@@ -51,10 +48,10 @@ jobs:
       COOKIE_SECURE: false
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -98,10 +95,10 @@ jobs:
         working-directory: frontend
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "20"
           cache: "npm"
@@ -131,9 +128,9 @@ jobs:
         working-directory: extracted_courtroom/courtroom-sim
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "20"
           cache: "npm"
@@ -151,7 +148,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Validate Local Compose File
         run: |

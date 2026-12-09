@@ -22,7 +22,7 @@ jobs:
       name: production
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Pre-Deployment Secret Validation
         run: python scripts/check_secrets.py
