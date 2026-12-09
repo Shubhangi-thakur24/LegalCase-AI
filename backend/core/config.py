@@ -83,7 +83,7 @@ class Settings(BaseSettings):
     localai_base_url: str = "http://localhost:8080"
     localai_api_key: str | None = None
     localai_model: str | None = None
-    cookie_secure: bool = False
+    cookie_secure: bool = True
     cookie_samesite: str = "lax"
     cookie_http_only: bool = True
     cookie_name: str = "refresh_token"

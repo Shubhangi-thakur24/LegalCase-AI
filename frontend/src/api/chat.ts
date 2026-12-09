@@ -23,10 +23,6 @@ export interface CaseChatAnswer {
     sourceUrl?: string;
     label?: string;
     legalProvision?: string;
-    statuteActId?: string;
-    statuteSection?: string;
-    sectionTitle?: string;
-    corpus?: string;
   }>;
   evidenceFound: boolean;
   warnings: string[];
@@ -425,9 +421,10 @@ function mapCitations(citations: CaseChatAnswer["citations"]): Citation[] {
     excerpt: citation.quote,
     provision: citation.legalProvision,
     url: citation.sourceUrl,
-    statuteActId: citation.statuteActId,
-    statuteSection: citation.statuteSection,
-    sectionTitle: citation.sectionTitle,
-    corpus: citation.corpus,
+    // Note: statuteActId/statuteSection/sectionTitle/corpus are intentionally
+    // omitted here — the case-chat backend (CaseChatCitation) never populates
+    // them, so SourceCard/safeMarkdown fall back to provision/label/excerpt
+    // for case-chat citations. Other citation sources (legal research/library)
+    // still supply these fields via their own mapping.
   }));
 }

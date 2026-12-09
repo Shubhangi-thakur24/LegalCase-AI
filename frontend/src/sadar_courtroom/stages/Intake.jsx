@@ -328,11 +328,11 @@ export default function Intake() {
         <div>
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
             <span className="eyebrow">
-              The docket
+              Case files &amp; prepared briefs
               {existingCases.length ? ` · ${existingCases.length} case files` : ''}
             </span>
             <span className="tiny">
-              {loadingCases ? <span className="inline-flex items-center gap-1.5"><LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />Loading docket…</span> : `${existingCases.length} active · ${PRESETS.length} briefs · 1 custom`}
+              {loadingCases ? <span className="inline-flex items-center gap-1.5"><LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />Loading case files…</span> : `${existingCases.length} active · ${PRESETS.length} briefs · 1 custom`}
             </span>
           </div>
 

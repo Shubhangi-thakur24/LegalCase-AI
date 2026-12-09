@@ -28,6 +28,7 @@ import { EmptyState, NotConnectedState, ResourceBoundary } from "@/components/ui
 import { cn } from "@/utils/cn";
 import { formatRelative, titleCase } from "@/utils/format";
 import { readRecentCaseChats, readRecentResearchSessions } from "@/utils/workspaceSnapshots";
+import { ThreeJusticeIcon } from "@/components/ui/ThreeJusticeIcon";
 
 const DOCUMENT_REFRESH_MS = 60_000;
 
@@ -151,12 +152,17 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <h1 id="workspace-welcome-heading" className="display mt-1 text-[1.7rem] sm:text-[2rem]">
-              {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
-            </h1>
-            <p className="mt-1 font-serif text-base italic text-walnut">
-              Your legal workspace is ready.
-            </p>
+            <div className="mt-1 flex items-center gap-2.5 sm:gap-3">
+              <ThreeJusticeIcon size={64} className="h-10 w-10 sm:h-14 sm:w-14" />
+              <div className="min-w-0">
+                <h1 id="workspace-welcome-heading" className="display text-[1.7rem] sm:text-[2rem]">
+                  {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+                </h1>
+                <p className="mt-1 font-serif text-base italic text-walnut">
+                  Your legal workspace is ready.
+                </p>
+              </div>
+            </div>
             <p className="mt-1 hidden max-w-2xl text-[13px] leading-relaxed text-muted sm:block lg:hidden">
               Organize matter dossiers, verify statutes and precedents, draft court-ready instruments, and test arguments in simulation from one unified workspace.
             </p>
@@ -231,11 +237,11 @@ export default function DashboardPage() {
           )}
 
           {/* Main Workspace */}
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid items-stretch gap-3 lg:grid-cols-2">
             {/* Primary Workspace Column */}
-            <div>
+            <div className="min-w-0">
               {/* Recent Cases */}
-              <section aria-labelledby="recent-cases-heading" className="rounded-[6px] border border-line bg-paper p-4 shadow-paper">
+              <section aria-labelledby="recent-cases-heading" className="flex h-full min-w-0 flex-col rounded-[6px] border border-line bg-paper p-4 shadow-paper">
                 <div className="flex items-center justify-between border-b border-line-soft pb-3.5">
                   <div>
                     <p className="eyebrow">Active Docket</p>
@@ -322,9 +328,9 @@ export default function DashboardPage() {
             </div>
 
             {/* Secondary Workspace Column: Chats / Research / Library */}
-            <div>
+            <div className="min-w-0">
               {/* Workspace Sessions & Saved Legal Resources */}
-              <section aria-labelledby="workspace-intel-heading" className="rounded-[6px] border border-line bg-paper p-4 shadow-paper">
+              <section aria-labelledby="workspace-intel-heading" className="flex h-full min-w-0 flex-col rounded-[6px] border border-line bg-paper p-4 shadow-paper">
                 <div className="border-b border-line-soft pb-3.5">
                   <p className="eyebrow">Intelligence &amp; Sources</p>
                   <h2 id="workspace-intel-heading" className="mt-0.5 font-serif text-xl text-ink">

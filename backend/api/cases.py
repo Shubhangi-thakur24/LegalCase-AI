@@ -39,6 +39,7 @@ from backend.schemas.ai_case import (
 from backend.schemas.case import (
     CaseAccessMember,
     CaseCreate,
+    CaseListResponse,
     CaseResponse,
     CaseUpdate,
     GrantAccessRequest,
@@ -275,41 +276,65 @@ async def discover_case_law(
 
 @router.get(
     "",
-    response_model=list[CaseResponse],
+    response_model=CaseListResponse,
 )
 @limiter.limit("30/minute")
 async def list_cases(
     request: Request,
+    q: str | None = Query(default=None, max_length=255, description="Search by case title or case number"),
+    status: str | None = Query(default=None, max_length=30, description="Filter by case status (e.g. ACTIVE, CLOSED, ARCHIVED)"),
+    page: int | None = Query(default=None, ge=1, description="1-based page number (takes precedence over offset)"),
+    page_size: int | None = Query(default=None, ge=1, le=100, description="Items per page (takes precedence over limit)"),
     limit: int = Query(default=50, ge=1, le=100, description="Maximum number of cases to return"),
     offset: int = Query(default=0, ge=0, description="Offset for pagination"),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-) -> list[CaseResponse]:
-    """List cases owned by or shared with the authenticated user with pagination."""
+) -> CaseListResponse:
+    """List cases owned by or shared with the authenticated user, with search, status
+    filtering, and pagination (`page`/`page_size` or legacy `limit`/`offset`)."""
+
+    effective_limit = page_size if isinstance(page_size, int) else (limit if isinstance(limit, int) else 50)
+    effective_offset = (page - 1) * effective_limit if isinstance(page, int) else (offset if isinstance(offset, int) else 0)
 
     shared_case_ids = select(CaseAccess.case_id).where(
         CaseAccess.user_id == user.id,
         CaseAccess.revoked_at.is_(None),
     )
 
-    result = await db.scalars(
-        select(Case)
-        .where(
-            or_(
-                Case.owner_id == user.id,
-                and_(
-                    Case.id.in_(shared_case_ids),
-                    Case.security_level != "PRIVATE",
-                ),
-                Case.security_level == "PUBLIC",
-            )
+    conditions = [
+        or_(
+            Case.owner_id == user.id,
+            and_(
+                Case.id.in_(shared_case_ids),
+                Case.security_level != "PRIVATE",
+            ),
+            Case.security_level == "PUBLIC",
         )
-        .order_by(Case.updated_at.desc())
-        .limit(limit)
-        .offset(offset)
+    ]
+    if isinstance(q, str) and q.strip():
+        like = f"%{q.strip()}%"
+        conditions.append(or_(Case.title.ilike(like), Case.case_number.ilike(like)))
+    if isinstance(status, str) and status.strip():
+        # Case model only stores ACTIVE/ARCHIVED/CLOSED; an unrecognized status
+        # (e.g. the frontend's "draft"/"under_review", which have no backend
+        # equivalent today) simply matches zero cases rather than erroring.
+        conditions.append(Case.status == status.strip().upper())
+
+    base_query = select(Case).where(and_(*conditions))
+
+    total = await db.scalar(select(func.count()).select_from(base_query.subquery())) or 0
+
+    result = await db.scalars(
+        base_query.order_by(Case.updated_at.desc()).limit(effective_limit).offset(effective_offset)
     )
 
-    return [serialize_case(case) for case in result.all()]
+    resolved_page = (effective_offset // effective_limit) + 1 if effective_limit else 1
+    return CaseListResponse(
+        items=[serialize_case(case) for case in result.all()],
+        total=total,
+        page=resolved_page,
+        page_size=effective_limit,
+    )
 
 
 # ---------------------------------------------------------------------
