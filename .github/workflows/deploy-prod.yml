@@ -62,7 +62,7 @@ jobs:
             echo "Probing backend DB readiness at $BASE/ready..."
             READY=$(curl --fail --silent --show-error --retry 6 --retry-delay 5 "$BASE/ready")
             echo "$READY"
-            echo "$READY" | grep -q '"database":"connected"'
+            echo "$READY" | grep -q '"status":"ready"'
           else
             echo "BACKEND_URL not configured in GitHub Variables/Secrets; skipping live HTTP probe."
           fi
