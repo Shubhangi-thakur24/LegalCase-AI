@@ -1,4 +1,4 @@
-﻿import { AnimatedWorkingIcon, type WorkingIconSize } from "@/components/ui/AnimatedWorkingIcon";
+import { AnimatedWorkingIcon, type WorkingIconSize } from "@/components/ui/AnimatedWorkingIcon";
 import { cn } from "@/utils/cn";
 
 export type LoadingIndicatorSize = WorkingIconSize;
