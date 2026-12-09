@@ -273,6 +273,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             logger.exception("Error while closing Neo4j driver.")
 
         try:
+            from backend.core.middleware import flush_pending_metrics
+            await flush_pending_metrics()
+        except Exception:
+            pass
+
+        try:
             from backend.database.session import engine
             await engine.dispose()
             logger.info("Database engine disposed.")
