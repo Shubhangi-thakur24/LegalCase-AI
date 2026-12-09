@@ -1138,7 +1138,7 @@ export default function CaseChatPage() {
           type="button"
           onClick={scrollToBottom}
           aria-label="Scroll to newest message"
-          className="fixed bottom-24 right-8 z-40 flex items-center gap-1.5 rounded-full border border-courtroom/20 bg-courtroom px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition-transform hover:scale-105 active:scale-95 hover:bg-courtroom-deep"
+          className="fixed bottom-24 right-8 z-40 flex h-auto w-fit items-center gap-1.5 rounded-full border border-courtroom/20 bg-courtroom px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition-transform hover:scale-105 active:scale-95 hover:bg-courtroom-deep"
         >
           <ArrowDown className="h-3.5 w-3.5" />
           <span>Latest</span>
